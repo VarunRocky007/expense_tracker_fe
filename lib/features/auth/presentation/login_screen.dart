@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../expenses/presentation/screens/dashboard_screen.dart';
+import '../../dashboard/presentation/dashboard_screen.dart';
 import 'auth_controller.dart';
 
 class LoginScreen extends ConsumerWidget {

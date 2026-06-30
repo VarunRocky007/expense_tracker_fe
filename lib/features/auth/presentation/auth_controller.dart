@@ -2,10 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/auth/google_auth_service.dart';
+import '../../../core/preferences/app_preferences.dart';
 
 final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
   (ref) {
-    return AuthController(ref.watch(googleAuthServiceProvider));
+    return AuthController(
+      ref.watch(googleAuthServiceProvider),
+      AppPreferences(),
+    );
   },
 );
 
@@ -46,9 +50,11 @@ class AuthState {
 }
 
 class AuthController extends StateNotifier<AuthState> {
-  AuthController(this._googleAuthService) : super(const AuthState());
+  AuthController(this._googleAuthService, this._preferences)
+    : super(const AuthState());
 
   final GoogleAuthService _googleAuthService;
+  final AppPreferences _preferences;
 
   Future<bool> signIn() async {
     state = state.copyWith(isLoading: true, clearError: true);
@@ -58,6 +64,8 @@ class AuthController extends StateNotifier<AuthState> {
         state = state.copyWith(isLoading: false);
         return false;
       }
+
+      await _preferences.saveGoogleAccessToken(result.accessToken);
 
       state = AuthState(
         account: result.account,
@@ -73,6 +81,7 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> logout() async {
     state = state.copyWith(isLoading: true, clearError: true);
     await _googleAuthService.signOut();
+    await _preferences.deleteGoogleAccessToken();
     state = const AuthState();
   }
 }
