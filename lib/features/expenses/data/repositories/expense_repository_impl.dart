@@ -33,7 +33,10 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
       ),
     );
 
-    return ExpenseModel.fromJson(response.data!);
+    final data = response.data!;
+    return ExpenseModel.fromJson(
+      data['expense'] as Map<String, dynamic>? ?? data,
+    );
   }
 
   @override

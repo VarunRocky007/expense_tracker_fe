@@ -29,6 +29,22 @@ class SmsReceiver : BroadcastReceiver() {
         val body = messages.joinToString(separator = "") { it.messageBody.orEmpty() }
         val receivedAt = messages.firstOrNull()?.timestampMillis ?: System.currentTimeMillis()
 
+        Log.d(TAG, "SMS received")
+        Log.d(TAG, "Sender: $sender")
+
+        val filterResult = SmsFilter().evaluate(sender, body)
+        Log.d(TAG, "Filter matched: ${filterResult.shouldProcess}")
+
+        if (filterResult.shouldProcess) {
+            Log.d(TAG, "Reason accepted: ${filterResult.reason}")
+            enqueueWork(context, sender, body, receivedAt)
+        } else {
+            Log.d(TAG, "Reason ignored: ${filterResult.reason}")
+            Log.d(TAG, "Ignored non-transaction SMS")
+        }
+    }
+
+    private fun enqueueWork(context: Context, sender: String, body: String, receivedAt: Long) {
         val data = Data.Builder()
             .putString(SmsUploadWorker.KEY_SENDER, sender)
             .putString(SmsUploadWorker.KEY_BODY, body)
